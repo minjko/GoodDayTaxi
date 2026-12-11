@@ -2,12 +2,14 @@
 
 > **차세대 택시 배차 플랫폼 - 더 나은 하루를 위한 택시 서비스**
 
+github.com/RainbowTransportCorp/GoodDayTaxi 프로젝트를 Fork하여 개인적으로 더 개선한 프로젝트입니다.
+
 신뢰성과 편의성을 중시하는 현대적인 택시 배차 시스템입니다. 
 마이크로서비스 아키텍처와 이벤트 드리븐 설계로 확장 가능하고 안정적인 서비스를 제공합니다.
 
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.x-brightgreen.svg)](https://spring.io/projects/spring-boot)
 [![Java](https://img.shields.io/badge/Java-17-orange.svg)](https://openjdk.java.net/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-blue.svg)](https://www.postgresql.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-blue.svg)](https://www.postgresql.org/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-blue.svg)](https://docs.docker.com/compose/)
 [![Kafka](https://img.shields.io/badge/Apache%20Kafka-3.x-red.svg)](https://kafka.apache.org/)
 
@@ -50,7 +52,7 @@ GoodDayTaxi는 **승객, 기사, 관리자**가 함께 사용하는 통합 택�
 #### **Backend**
 - **Framework**: Spring Boot 3.5.x, Spring Security, Spring Data JPA
 - **Language**: Java 17, Gradle 8.14
-- **Database**: PostgreSQL 16
+- **Database**: PostgreSQL 15
 - **Cache**: Redis 7.x
 - **Message Queue**: Apache Kafka 3.x, RabbitMQ
 - **Authentication**: JWT (JSON Web Token)
@@ -97,7 +99,7 @@ GoodDayTaxi는 **승객, 기사, 관리자**가 함께 사용하는 통합 택�
 
 - **Java 17** 이상
 - **Docker & Docker Compose**
-- **PostgreSQL 16** (Docker로 실행 권장)
+- **PostgreSQL 15** (Docker로 실행 권장)
 - **Redis** (Docker로 실행 권장)
 - **Apache Kafka** (Docker로 실행 권장)
 
