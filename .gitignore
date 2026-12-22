@@ -34,3 +34,5 @@ out/
 infra/.env
 *.env
 **/*.env
+
+.claude
