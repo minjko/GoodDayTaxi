@@ -1,0 +1,17 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/api/chat.postMessage"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "ok": true,
+      "channel": "D_FAKE_CHANNEL",
+      "ts": "1234567890.123456"
+    }
+  }
+}
