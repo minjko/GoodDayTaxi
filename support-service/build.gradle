@@ -111,12 +111,12 @@ tasks.named('test') {
  * 가짜 Slack 서버(WireMock)를 실행하는 작업
  * - 실행: ./gradlew runWiremock
  * - stub 파일은 src/test/resources/mappings 에서 읽음
- * - 가짜 Slack 서버 독립 실행: http://localhost:9999
+ * - 가짜 Slack 서버 독립 실행: http://localhost:8089
  */
 tasks.register('runWiremock', JavaExec) {
     classpath = configurations.wiremock
     mainClass = 'wiremock.Run'
-    args '--port', '9999', '--root-dir', 'src/test/resources'
+    args '--port', '8089', '--root-dir', 'src/test/resources'
 }
 
 tasks.withType(JavaCompile).configureEach {

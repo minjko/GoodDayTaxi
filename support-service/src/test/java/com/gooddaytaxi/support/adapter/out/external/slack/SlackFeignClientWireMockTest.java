@@ -38,7 +38,7 @@ class SlackFeignClientWireMockTest {
     static class TestConfig {
     }
 
-    // 비어 있는 포트를 자동으로 골라 runWiremock(9999)과 겹치지 않게 함
+    // 비어 있는 포트를 자동으로 골라 runWiremock(8089)과 겹치지 않게 함
     @RegisterExtension // 테스트 전후로 이 서버를 실행 및 종료하도록 JUnit에 맡김
     static WireMockExtension fakeSlack = WireMockExtension.newInstance().options(wireMockConfig().dynamicPort()).build();
 
