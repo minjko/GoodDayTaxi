@@ -69,5 +69,6 @@ payment:
     payload-version: 1
 
 toss:
+  api-url: https://api.tosspayments.com
   secret-key: ${toss.test-secret-key}
 
