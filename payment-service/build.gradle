@@ -25,6 +25,15 @@ repositories {
     mavenCentral()
     maven { url "https://repo.spring.io/release" }
 }
+
+/**
+ * WireMock 독립 실행(runWiremock) 전용 의존성 묶음
+ * - Gradle로 독립 실행 방법
+ */
+configurations {
+    wiremock
+}
+
 dependencies {
     // Web + Controller
     implementation 'org.springframework.boot:spring-boot-starter-web'
@@ -52,6 +61,11 @@ dependencies {
     //Feign Client
     implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
 
+    // WireMock (가짜 HTTP 서버): 테스트 코드용
+    testImplementation 'org.wiremock:wiremock-standalone:3.13.1'
+    // WireMock (가짜 HTTP 서버): 독립 실행용
+    wiremock 'org.wiremock:wiremock-standalone:3.13.1'
+
     //QueryDSL
     implementation 'com.querydsl:querydsl-jpa:5.0.0:jakarta'
     annotationProcessor 'com.querydsl:querydsl-apt:5.0.0:jakarta'
@@ -78,6 +92,18 @@ dependencies {
 
 tasks.named("test") {
     useJUnitPlatform()
+}
+
+/**
+ * 가짜 토스 서버(WireMock)를 실행하는 작업
+ * - 실행: ./gradlew runWiremock
+ * - stub 파일은 src/test/resources/mappings 에서 읽음
+ * - 가짜 토스 서버 독립 실행: http://localhost:8090
+ */
+tasks.register('runWiremock', JavaExec) {
+    classpath = configurations.wiremock
+    mainClass = 'wiremock.Run'
+    args '--port', '8090', '--root-dir', 'src/test/resources'
 }
 
 tasks.withType(JavaCompile).configureEach {

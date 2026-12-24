@@ -1,0 +1,23 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPath": "/v1/payments/confirm"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "orderId": "ORDER_FAKE_1",
+      "paymentKey": "PAYMENT_KEY_FAKE_1",
+      "requestedAt": "2026-12-24T16:00:00+09:00",
+      "approvedAt": "2026-12-24T16:01:40+09:00",
+      "method": "간편결제",
+      "easyPay": {
+        "provider": "토스페이"
+      },
+      "totalAmount": 15000
+    }
+  }
+}

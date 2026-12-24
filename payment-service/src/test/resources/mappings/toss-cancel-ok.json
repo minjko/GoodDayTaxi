@@ -1,0 +1,25 @@
+{
+  "request": {
+    "method": "POST",
+    "urlPathTemplate": "/v1/payments/{paymentKey}/cancel"
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "Content-Type": "application/json; charset=utf-8"
+    },
+    "jsonBody": {
+      "orderId": "ORDER_FAKE_1",
+      "paymentKey": "PAYMENT_KEY_FAKE_1",
+      "status": "CANCELED",
+      "cancels": [
+        {
+          "cancelAmount": 15000,
+          "cancelReason": "고객 요청",
+          "canceledAt": "2026-12-24T16:02:30+09:00",
+          "transactionKey": "TX_FAKE_1"
+        }
+      ]
+    }
+  }
+}
