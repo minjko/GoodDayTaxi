@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Value;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 
+import java.util.List;
+
 /** 메시지 전송 알림을 위한 SlackFeignClient에 대한 Config
  * HTTP - https://docs.slack.dev/reference/methods/chat.postMessage/
  */
@@ -44,7 +46,7 @@ public class SlackFeignClientConfig {
 
                 // Slack rate limiting
                 if (status == 429) {
-                    String retryAfter = response.headers().getOrDefault("Retry-After", null)
+                    String retryAfter = response.headers().getOrDefault("Retry-After", List.of())
                             .stream().findFirst().orElse("1");
 
                     log.error("[SlackFeign] Rate limited! Retry after {} seconds", retryAfter);

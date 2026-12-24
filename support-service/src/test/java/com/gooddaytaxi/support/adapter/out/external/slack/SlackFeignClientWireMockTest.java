@@ -3,6 +3,7 @@ package com.gooddaytaxi.support.adapter.out.external.slack;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import com.gooddaytaxi.support.adapter.out.external.slack.dto.SlackMessageAPIRes;
 import com.gooddaytaxi.support.adapter.out.external.slack.dto.SlackMessageAlertReq;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -17,13 +18,10 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
-import static com.github.tomakehurst.wiremock.client.WireMock.containing;
-import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
-import static com.github.tomakehurst.wiremock.client.WireMock.matchingJsonPath;
-import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * SlackFeignClient로 가짜 Slack 서버(WireMock)에 요청을 전송하고 도착한 요청을 확인하는 테스트
@@ -80,4 +78,59 @@ class SlackFeignClientWireMockTest {
                 .withRequestBody(matchingJsonPath("$.text", containing("출발지: " + pickup)))
                 .withRequestBody(matchingJsonPath("$.text", containing("도착지: " + destination))));
     }
+
+    @Test
+    void 채널이_없으면_ok_false_응답을_받는다() {
+        // given
+        fakeSlack.stubFor(post(urlEqualTo("/api/chat.postMessage")).willReturn(okJson("""
+                {
+                    "ok": false,
+                    "error": "channel_not_found"
+                }
+            """)));
+
+        SlackMessageAlertReq request = SlackMessageAlertReq.builder().channel("U_UNKNOWN").text("테스트").build();
+
+        // when
+        SlackMessageAPIRes response = slackFeignClient.postMessage(request);
+
+        // then
+        assertThat(response.ok()).isFalse();
+        assertThat(response.error()).isEqualTo("channel_not_found");
+
+    }
+
+    @Test
+    void Slack이_500을_주면_예외가_발생한다() {
+        // given
+        fakeSlack.stubFor(post(urlEqualTo("/api/chat.postMessage")).willReturn(aResponse().withStatus(500)));
+
+        SlackMessageAlertReq request = SlackMessageAlertReq.builder().channel("U_DRIVER_1").text("테스트").build();
+
+        // when & then
+        assertThatThrownBy(() -> slackFeignClient.postMessage(request)).isInstanceOf(RuntimeException.class).hasMessageContaining("Slack API HTTP Error: " + "500");
+    }
+
+    @Test
+    void Slack이_429를_주면_RetryAfter_헤더를_준다() {
+        // given
+        fakeSlack.stubFor(post(urlEqualTo("/api/chat.postMessage")).willReturn(aResponse().withStatus(429).withHeader("Retry-After", "30")));
+
+        SlackMessageAlertReq request = SlackMessageAlertReq.builder().channel("U_DRIVER_1").text("테스트").build();
+
+        // when & then
+        assertThatThrownBy(() -> slackFeignClient.postMessage(request)).isInstanceOf(RuntimeException.class).hasMessageContaining("Slack API Rate Limited: retryAfter=30");
+    }
+
+    @Test
+    void Slack은_헤더_없는_429는_retryAfter를_1로_처리한다() {
+        // given
+        fakeSlack.stubFor(post(urlEqualTo("/api/chat.postMessage")).willReturn(aResponse().withStatus(429)));
+
+        SlackMessageAlertReq request = SlackMessageAlertReq.builder().channel("U_DRIVER_1").text("테스트").build();
+
+        // when & then
+        assertThatThrownBy(() -> slackFeignClient.postMessage(request)).isInstanceOf(RuntimeException.class).hasMessageContaining("Slack API Rate Limited: retryAfter=1");
+    }
+
 }
