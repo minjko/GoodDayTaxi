@@ -34,3 +34,6 @@ out/
 infra/.env
 *.env
 **/*.env
+
+# 화면 빌드 결과 (npm run deploy:gateway가 만든다)
+gateway/src/main/resources/static/app/
