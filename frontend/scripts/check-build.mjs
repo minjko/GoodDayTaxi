@@ -7,6 +7,9 @@ const root = path.resolve(import.meta.dirname, '..');
 const dist = path.join(root, 'dist');
 const problems = [];
 
+/** 여러 주소를 한꺼번에 여는 별표는 결제 회사 도메인에만 쓴다. */
+const WILDCARD_ALLOWED = 'https://*.tosspayments.com';
+
 const list = (dir) =>
   readdirSync(dir, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
@@ -15,7 +18,7 @@ const list = (dir) =>
 const html = readFileSync(path.join(dist, 'index.html'), 'utf8');
 const csp = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
 if (!csp) problems.push('index.html에 CSP가 없다.');
-else if (/unsafe-|\*/.test(csp)) problems.push(`CSP가 너무 넓다: ${csp}`);
+else if (/unsafe-|\*/.test(csp.replaceAll(WILDCARD_ALLOWED, ''))) problems.push(`CSP가 너무 넓다: ${csp}`);
 if (/<script(?![^>]*\bsrc=)[^>]*>/.test(html)) problems.push('index.html에 인라인 스크립트가 있다.');
 
 const binary = /\.(woff2?|png|jpg|webp|ico)$/;

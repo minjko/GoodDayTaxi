@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { describe, expect, it } from 'vitest';
-import { SessionProvider } from '@/features/auth';
 import { fail, fakeServer, ok } from '@/test/fakeServer';
+import { AppProviders } from './AppProviders';
 import { createServices } from './createServices';
 import { routeObjects } from './router';
 
@@ -12,13 +12,13 @@ const loginReply = (role: string) =>
   ok({ accessToken: 'a1', refreshToken: 'r1', userUuid: 'u1', role, email: 'a@b.c' });
 
 async function open(path: string) {
-  const { session } = createServices('');
-  await session.restore();
+  const services = createServices({ apiBaseUrl: '' }, null);
+  await services.session.restore();
   const router = createMemoryRouter(routeObjects, { initialEntries: [path] });
   render(
-    <SessionProvider session={session}>
+    <AppProviders services={services}>
       <RouterProvider router={router} />
-    </SessionProvider>,
+    </AppProviders>,
   );
   return { router, user: userEvent.setup() };
 }
@@ -31,15 +31,15 @@ async function fillAndSubmit(user: ReturnType<typeof userEvent.setup>) {
 
 describe('로그인 화면', () => {
   it.each([
-    ['PASSENGER', '승객으로 로그인했어요', '/passenger'],
-    ['DRIVER', '기사로 로그인했어요', '/driver'],
+    ['PASSENGER', '굿데이택시', '/passenger'],
+    ['DRIVER', '기사 홈', '/driver'],
   ])('%s를 자기 홈으로 보낸다', async (role, title, path) => {
-    const sent = fakeServer(() => loginReply(role));
+    const sent = fakeServer(({ path }) => (path.endsWith('/login') ? loginReply(role) : new Error()));
     const { router, user } = await open('/');
     await fillAndSubmit(user);
     expect(await screen.findByRole('heading', { name: title })).toBeVisible();
     expect(router.state.location.pathname).toBe(path);
-    expect(sent).toHaveLength(1);
+    expect(sent.filter(({ method }) => method === 'POST')).toHaveLength(1);
     expect(sent[0]?.body).toEqual({ email: 'a@b.c', password: 'pw-example' });
   });
 
@@ -79,8 +79,8 @@ describe('로그인 화면', () => {
     await user.click(screen.getByRole('button'));
     expect(screen.getByRole('button')).toBeDisabled();
     reply.resolve(loginReply('PASSENGER'));
-    await screen.findByText('승객으로 로그인했어요');
-    expect(sent).toHaveLength(1);
+    await screen.findByRole('heading', { name: '굿데이택시' });
+    expect(sent.filter(({ method }) => method === 'POST')).toHaveLength(1);
   });
 });
 
@@ -118,6 +118,6 @@ describe('접근 제한', () => {
     const { user } = await open('/passenger');
     fakeServer(() => ok({ accessToken: 'a1', refreshToken: 'r1' }));
     await user.click(screen.getByRole('button', { name: '다시 시도' }));
-    expect(await screen.findByText('승객으로 로그인했어요')).toBeVisible();
+    expect(await screen.findByRole('heading', { name: '굿데이택시' })).toBeVisible();
   });
 });

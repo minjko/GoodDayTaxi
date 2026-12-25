@@ -1,0 +1,23 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border-radius: 22px;
+  background: var(--color-primary-soft);
+  color: inherit;
+  text-decoration: none;
+}
+
+.strong {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.strong dt {
+  color: var(--color-primary-soft);
+}
+
+.title {
+  font-size: 21px;
+}

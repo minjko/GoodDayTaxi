@@ -5,3 +5,8 @@
   color: var(--color-danger);
   font-weight: 600;
 }
+
+/* 비어 있을 때 간격을 차지하지 않는다. 숨기면 읽어 주는 기능이 놓칠 수 있어 자리만 뺀다. */
+.live:empty {
+  position: absolute;
+}

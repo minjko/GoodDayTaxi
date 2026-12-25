@@ -25,7 +25,9 @@ export function fakeServer(handler: Handler): SentRequest[] {
     sent.push(request);
     const reply = await handler(request);
     if (reply instanceof Error) throw reply;
-    return new Response(JSON.stringify(reply.body), { status: reply.status });
+    // 204는 본문을 가질 수 없다.
+    const text = reply.status === 204 ? null : JSON.stringify(reply.body);
+    return new Response(text, { status: reply.status });
   });
   return sent;
 }

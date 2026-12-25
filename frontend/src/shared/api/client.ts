@@ -23,6 +23,10 @@ export interface ApiClientOptions {
 export interface RequestOptions<T> {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
+  /** 같은 결제를 두 번 처리하지 않도록 서버가 구별하는 값. 같은 시도를 다시 보낼 때는 같은 값을 쓴다. */
+  idempotencyKey?: string;
+  /** 서버가 { success, data }로 감싸지 않고 답하는 요청에만 'bare'를 쓴다. */
+  envelope?: 'standard' | 'bare';
   /** 서버 응답의 data 모양. 다르면 화면에 넘기지 않고 오류로 처리한다. */
   schema: z.ZodType<T>;
 }
@@ -45,6 +49,7 @@ export function createApiClient({
   ): Promise<{ status: number; ok: boolean; body: unknown }> {
     const headers: Record<string, string> = { Accept: 'application/json' };
     if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+    if (options.idempotencyKey) headers['Idempotency-Key'] = options.idempotencyKey;
     if (token) headers.Authorization = `Bearer ${token}`;
 
     const controller = new AbortController();
@@ -81,15 +86,24 @@ export function createApiClient({
 
       if (!response.ok) throw toApiError(response.status, response.body);
 
-      const wrapped = envelope.safeParse(response.body);
-      if (!wrapped.success) throw new ApiError('contract', { status: response.status });
-      if (!wrapped.data.success) throw toApiError(400, response.body);
-
-      const data = options.schema.safeParse(wrapped.data.data);
+      const data = options.schema.safeParse(unwrap(response, options.envelope));
       if (!data.success) throw new ApiError('contract', { status: response.status });
       return data.data;
     },
   };
+}
+
+function unwrap(
+  { status, body }: { status: number; body: unknown },
+  kind: RequestOptions<unknown>['envelope'] = 'standard',
+): unknown {
+  // 204는 요청은 맞지만 줄 데이터가 없다는 뜻이다.
+  if (status === 204) return null;
+  if (kind === 'bare') return body;
+  const wrapped = envelope.safeParse(body);
+  if (!wrapped.success) throw new ApiError('contract', { status });
+  if (!wrapped.data.success) throw toApiError(400, body);
+  return wrapped.data.data;
 }
 
 function parseJson(text: string): unknown {

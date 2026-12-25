@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router';
 import { useSession, useSessionState } from '@/features/auth';
+import { PATH } from '@/pages/paths';
 import { Button } from '@/shared/ui/Button';
 import { CenterMessage } from '@/shared/ui/CenterMessage';
-import { HOME_PATH, LOGIN_PATH, type AppRoute } from './routes';
+import { HOME_PATH, type AppRoute } from './routes';
 
 /** access가 없으면 로그인 상태에 맞는 첫 화면으로 보낸다. */
 export function AccessGuard({
@@ -34,7 +35,7 @@ export function AccessGuard({
         </CenterMessage>
       );
     case 'guest':
-      return access === 'guest' ? children : <Navigate to={LOGIN_PATH} replace />;
+      return access === 'guest' ? children : <Navigate to={PATH.login} replace />;
     case 'signedIn': {
       const { role } = state.user;
       const allowed = access !== undefined && access !== 'guest' && access.includes(role);

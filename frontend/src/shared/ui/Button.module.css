@@ -27,3 +27,10 @@
   background: var(--color-primary-soft);
   color: var(--color-primary);
 }
+
+.link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}

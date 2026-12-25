@@ -1,13 +1,16 @@
 import type { ReactNode } from 'react';
 import type { Role } from '@/features/auth';
-import { HomePage } from '@/pages/home/HomePage';
+import { DriverHomePage } from '@/pages/driver/DriverHomePage';
+import { IncomingCallPage } from '@/pages/driver/IncomingCallPage';
 import { LoginPage } from '@/pages/login/LoginPage';
-
-export const LOGIN_PATH = '/login';
+import { CallPage } from '@/pages/passenger/CallPage';
+import { PassengerHomePage } from '@/pages/passenger/PassengerHomePage';
+import { RidePage } from '@/pages/passenger/RidePage';
+import { PATH } from '@/pages/paths';
 
 export const HOME_PATH: Record<Role, string> = {
-  PASSENGER: '/passenger',
-  DRIVER: '/driver',
+  PASSENGER: PATH.passengerHome,
+  DRIVER: PATH.driverHome,
 };
 
 export interface AppRoute {
@@ -22,7 +25,10 @@ export interface AppRoute {
  * 화면을 가리는 것은 편의를 위한 것이고, 실제 권한 확인은 서버가 한다.
  */
 export const routes: readonly AppRoute[] = [
-  { path: LOGIN_PATH, access: 'guest', element: <LoginPage /> },
-  { path: HOME_PATH.PASSENGER, access: ['PASSENGER'], element: <HomePage role="PASSENGER" /> },
-  { path: HOME_PATH.DRIVER, access: ['DRIVER'], element: <HomePage role="DRIVER" /> },
+  { path: PATH.login, access: 'guest', element: <LoginPage /> },
+  { path: PATH.passengerHome, access: ['PASSENGER'], element: <PassengerHomePage /> },
+  { path: PATH.passengerCall, access: ['PASSENGER'], element: <CallPage /> },
+  { path: PATH.passengerRide, access: ['PASSENGER'], element: <RidePage /> },
+  { path: PATH.driverHome, access: ['DRIVER'], element: <DriverHomePage /> },
+  { path: PATH.driverCall, access: ['DRIVER'], element: <IncomingCallPage /> },
 ];

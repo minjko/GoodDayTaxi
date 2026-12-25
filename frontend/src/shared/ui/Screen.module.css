@@ -1,0 +1,25 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  max-width: 640px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 28px var(--space-page) max(28px, env(safe-area-inset-bottom));
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 44px;
+  color: var(--color-primary);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (min-width: 768px) {
+  .screen {
+    padding-top: 48px;
+  }
+}

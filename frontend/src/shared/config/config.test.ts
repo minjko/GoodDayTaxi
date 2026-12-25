@@ -7,7 +7,13 @@ describe('설정값', () => {
       apiBaseUrl: '',
       routerMode: 'hash',
       basePath: '/',
+      tossClientKey: '',
     });
+  });
+
+  it('토스 비밀 키를 넣으면 거절한다', () => {
+    const VITE_TOSS_CLIENT_KEY = ['test', 'gsk', 'docs', 'example'].join('_');
+    expect(() => parseConfig({ VITE_TOSS_CLIENT_KEY, BASE_URL: '/' })).toThrow();
   });
 
   it.each(['http://api.example.com', 'https://api.example.com/v1', 'api.example.com'])(

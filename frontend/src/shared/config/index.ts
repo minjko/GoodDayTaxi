@@ -9,6 +9,11 @@ const schema = z.object({
       error: 'VITE_API_BASE_URL은 비우거나 https 주소만 쓴다. 경로는 넣지 않는다.',
     }),
   routerMode: z.enum(['hash', 'history']).default('hash'),
+  /** 결제창을 여는 공개 키. 비밀 키를 잘못 넣으면 화면이 켜지지 않는다. 비우면 앱 결제를 끈다. */
+  tossClientKey: z
+    .string()
+    .regex(/^((test|live)_g?ck_\w+)?$/, { error: 'VITE_TOSS_CLIENT_KEY에는 클라이언트 키만 쓴다.' })
+    .default(''),
   basePath: z.string().startsWith('/').endsWith('/'),
 });
 
@@ -27,11 +32,13 @@ export type AppConfig = z.infer<typeof schema>;
 export function parseConfig(env: {
   VITE_API_BASE_URL?: string | undefined;
   VITE_ROUTER_MODE?: string | undefined;
+  VITE_TOSS_CLIENT_KEY?: string | undefined;
   BASE_URL: string;
 }): AppConfig {
   return schema.parse({
     apiBaseUrl: env.VITE_API_BASE_URL,
     routerMode: env.VITE_ROUTER_MODE || undefined,
+    tossClientKey: env.VITE_TOSS_CLIENT_KEY,
     basePath: env.BASE_URL,
   });
 }
