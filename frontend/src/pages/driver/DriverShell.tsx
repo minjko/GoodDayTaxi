@@ -3,8 +3,8 @@ import { formatPlate, useSetOnline } from '@/features/account';
 import { errorMessage } from '@/shared/api/errorMessage';
 import { Notice } from '@/shared/ui/Notice';
 import { TaxiArt } from '@/shared/ui/TaxiArt';
-import { LogoutButton } from '../LogoutButton';
 import styles from './DriverShell.module.css';
+import { DriverMenu, DriverTabs } from './DriverTabs';
 import { useMe, useMyId } from './useMe';
 
 /** 기사 홈의 틀. 폰에서는 위쪽 띠, 태블릿에서는 왼쪽 기둥에 기사와 지금 상태를 둔다. */
@@ -41,10 +41,9 @@ export function DriverShell({ children }: { children: ReactNode }) {
       <main className={styles.content}>
         <Notice>{errorMessage(setOnline.error)}</Notice>
         {children}
-        <div className={styles.logout}>
-          <LogoutButton />
-        </div>
+        <DriverMenu />
       </main>
+      <DriverTabs />
     </div>
   );
 }

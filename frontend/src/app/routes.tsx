@@ -1,12 +1,26 @@
 import type { ReactNode } from 'react';
 import type { Role } from '@/features/auth';
 import { DriverHomePage } from '@/pages/driver/DriverHomePage';
+import {
+  DriverHistoryPage,
+  DriverPastRidePage,
+  DriverPaymentsPage,
+} from '@/pages/driver/HistoryPages';
 import { IncomingCallPage } from '@/pages/driver/IncomingCallPage';
+import { DriverEditPage, DriverMePage, VehiclePage } from '@/pages/driver/MePages';
+import { LeavePage } from '@/pages/LeavePage';
 import { LoginPage } from '@/pages/login/LoginPage';
 import { CallPage } from '@/pages/passenger/CallPage';
+import {
+  PassengerHistoryPage,
+  PassengerPastRidePage,
+  PassengerPaymentsPage,
+} from '@/pages/passenger/HistoryPages';
+import { PassengerEditPage, PassengerMePage } from '@/pages/passenger/MePages';
 import { PassengerHomePage } from '@/pages/passenger/PassengerHomePage';
 import { RidePage } from '@/pages/passenger/RidePage';
 import { PATH } from '@/pages/paths';
+import { SignupPage } from '@/pages/signup/SignupPage';
 
 export const HOME_PATH: Record<Role, string> = {
   PASSENGER: PATH.passengerHome,
@@ -26,9 +40,63 @@ export interface AppRoute {
  */
 export const routes: readonly AppRoute[] = [
   { path: PATH.login, access: 'guest', element: <LoginPage /> },
-  { path: PATH.passengerHome, access: ['PASSENGER'], element: <PassengerHomePage /> },
+  { path: PATH.signup, access: 'guest', element: <SignupPage /> },
+  {
+    path: PATH.passengerHome,
+    access: ['PASSENGER'],
+    element: <PassengerHomePage />,
+  },
   { path: PATH.passengerCall, access: ['PASSENGER'], element: <CallPage /> },
   { path: PATH.passengerRide, access: ['PASSENGER'], element: <RidePage /> },
+  {
+    path: PATH.passengerHistory,
+    access: ['PASSENGER'],
+    element: <PassengerHistoryPage />,
+  },
+  {
+    path: PATH.passengerPastRide,
+    access: ['PASSENGER'],
+    element: <PassengerPastRidePage />,
+  },
+  {
+    path: PATH.passengerPayments,
+    access: ['PASSENGER'],
+    element: <PassengerPaymentsPage />,
+  },
+  {
+    path: PATH.passengerMe,
+    access: ['PASSENGER'],
+    element: <PassengerMePage />,
+  },
+  {
+    path: PATH.passengerEdit,
+    access: ['PASSENGER'],
+    element: <PassengerEditPage />,
+  },
+  {
+    path: PATH.passengerLeave,
+    access: ['PASSENGER'],
+    element: <LeavePage mePath={PATH.passengerMe} />,
+  },
   { path: PATH.driverHome, access: ['DRIVER'], element: <DriverHomePage /> },
   { path: PATH.driverCall, access: ['DRIVER'], element: <IncomingCallPage /> },
+  {
+    path: PATH.driverHistory,
+    access: ['DRIVER'],
+    element: <DriverHistoryPage />,
+  },
+  {
+    path: PATH.driverPastRide,
+    access: ['DRIVER'],
+    element: <DriverPastRidePage />,
+  },
+  {
+    path: PATH.driverPayments,
+    access: ['DRIVER'],
+    element: <DriverPaymentsPage />,
+  },
+  { path: PATH.driverMe, access: ['DRIVER'], element: <DriverMePage /> },
+  { path: PATH.driverEdit, access: ['DRIVER'], element: <DriverEditPage /> },
+  { path: PATH.driverLeave, access: ['DRIVER'], element: <LeavePage mePath={PATH.driverMe} /> },
+  { path: PATH.driverVehicle, access: ['DRIVER'], element: <VehiclePage /> },
 ];

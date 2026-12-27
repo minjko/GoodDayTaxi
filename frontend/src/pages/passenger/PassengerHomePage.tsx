@@ -5,10 +5,10 @@ import { formatDay } from '@/shared/format/date';
 import { CardAction, CardLink } from '@/shared/ui/CardLink';
 import { Icon } from '@/shared/ui/Icon';
 import { TaxiArt } from '@/shared/ui/TaxiArt';
-import { LogoutButton } from '../LogoutButton';
 import { PATH } from '../paths';
 import type { CallPageState } from './CallPage';
 import styles from './PassengerHomePage.module.css';
+import { PassengerTabs } from './PassengerTabs';
 
 /** 카드를 모아 둔 홈. 카드를 누르면 그 정보만 보는 화면으로 간다. */
 export function PassengerHomePage() {
@@ -16,35 +16,37 @@ export function PassengerHomePage() {
   const [recent] = useRecentPlaces();
   const { data: ride } = useRide('passenger');
   return (
-    <main className={styles.page}>
-      <header className={styles.hero}>
-        <span className={styles.brand}>굿데이택시</span>
-        <h1>
-          {profile && `${profile.name}님,\n`}
-          {ride && isLive(ride) ? '택시를 이용하고 있어요' : '오늘은 어디로 가세요?'}
-        </h1>
-        <TaxiArt className={styles.taxi} />
-      </header>
-      <div className={styles.cards}>
-        <RideStatus side="passenger">
-          {(current) =>
-            isLive(current) ? (
-              <RideCard ride={current} to={PATH.passengerRide} />
-            ) : (
-              <CardLink to={PATH.passengerCall}>
-                <span>
-                  <span className={styles.label}>도착지</span>
-                  <strong className={styles.question}>어디로 갈까요?</strong>
-                </span>
-                <CardAction>택시 부르기</CardAction>
-              </CardLink>
-            )
-          }
-        </RideStatus>
-        {ride && !isLive(ride) && recent && <RecentCard place={recent} />}
-        <LogoutButton />
-      </div>
-    </main>
+    <div className={styles.page}>
+      <main>
+        <header className={styles.hero}>
+          <span className={styles.brand}>굿데이택시</span>
+          <h1>
+            {profile && `${profile.name}님,\n`}
+            {ride && isLive(ride) ? '택시를 이용하고 있어요' : '오늘은 어디로 가세요?'}
+          </h1>
+          <TaxiArt className={styles.taxi} />
+        </header>
+        <div className={styles.cards}>
+          <RideStatus side="passenger">
+            {(current) =>
+              isLive(current) ? (
+                <RideCard ride={current} to={PATH.passengerRide} />
+              ) : (
+                <CardLink to={PATH.passengerCall}>
+                  <span>
+                    <span className={styles.label}>도착지</span>
+                    <strong className={styles.question}>어디로 갈까요?</strong>
+                  </span>
+                  <CardAction>택시 부르기</CardAction>
+                </CardLink>
+              )
+            }
+          </RideStatus>
+          {ride && !isLive(ride) && recent && <RecentCard place={recent} />}
+        </div>
+      </main>
+      <PassengerTabs />
+    </div>
   );
 }
 

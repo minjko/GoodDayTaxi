@@ -5,6 +5,10 @@
   background: var(--color-primary-soft);
 }
 
+.page main {
+  flex: 1;
+}
+
 .hero {
   position: relative;
   padding: 28px 20px 84px;

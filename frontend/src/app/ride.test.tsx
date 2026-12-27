@@ -28,7 +28,9 @@ async function openApp(role: 'PASSENGER' | 'DRIVER') {
   );
   await wait(10);
   const view = within(container);
-  const user = userEvent.setup({ advanceTimers: (ms) => vi.advanceTimersByTimeAsync(ms) });
+  const user = userEvent.setup({
+    advanceTimers: (ms) => vi.advanceTimersByTimeAsync(ms),
+  });
   const click = async (element: HTMLElement) => {
     await user.click(element);
     await wait(10);
@@ -89,7 +91,9 @@ describe('호출부터 결제까지', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     // 화면 시험 도구는 jest의 가짜 시계만 알아본다. 없으면 버튼을 누를 때 멈춘다.
-    vi.stubGlobal('jest', { advanceTimersByTime: (ms: number) => vi.advanceTimersByTime(ms) });
+    vi.stubGlobal('jest', {
+      advanceTimersByTime: (ms: number) => vi.advanceTimersByTime(ms),
+    });
     vi.setSystemTime(new Date('2026-12-25T09:00:00Z'));
     server = fakeRideBackend();
     widget.pay.mockClear();
@@ -184,6 +188,52 @@ describe('호출부터 결제까지', () => {
     await passenger.follow('홈으로');
     await passenger.follow(/최근에 간 곳/);
     expect(passenger.view.getByLabelText('도착지')).toHaveValue('합정역');
+  });
+
+  it('내지 않은 요금은 내역에서 마무리할 수 있고, 끝나면 내역에도 반영된다', async () => {
+    const passenger = await openApp('PASSENGER');
+    const driver = await openApp('DRIVER');
+    await rideToFare(passenger, driver);
+    await driver.choose('승객 앱에서 토스로 결제');
+    await driver.press('승객 앱으로 결제 요청');
+    await driver.press('다음 콜 받기');
+
+    await driver.follow('결제 내역');
+    driver.see('결제 대기');
+    await driver.follow(/합정역/);
+    await driver.choose('현금');
+    await driver.press('현금 7,940원 받았어요');
+    driver.see('결제 완료');
+    driver.see('3.5km');
+
+    await wait();
+    await passenger.follow('홈으로');
+    await passenger.follow('이용 내역');
+    passenger.see('결제 완료');
+    await passenger.follow(/합정역/);
+    passenger.see('현금');
+    passenger.see('12가 3456');
+  });
+
+  it('이름을 바꾸면 내 정보에 바로 보인다', async () => {
+    const passenger = await openApp('PASSENGER');
+    await passenger.follow('내 정보');
+    await passenger.follow('이름과 번호 바꾸기');
+    await passenger.type('이름', '아');
+    await passenger.press('저장하기');
+    passenger.see('김서연아');
+    expect(server.sent('PATCH', /users\/me$/)[0]?.body).toEqual({
+      name: '김서연아',
+      phoneNumber: '010-0000-0000',
+    });
+  });
+
+  it('인터넷이 끊기면 어느 화면에서든 알린다', async () => {
+    const passenger = await openApp('PASSENGER');
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    act(() => void window.dispatchEvent(new Event('offline')));
+    passenger.see('인터넷에 연결되어 있지 않아요.');
+    vi.restoreAllMocks();
   });
 
   it('호출을 취소하면 다시 호출할 수 있다', async () => {

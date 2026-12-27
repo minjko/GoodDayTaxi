@@ -17,6 +17,11 @@ const lost = () => new TypeError('Failed to fetch');
 
 export function fakeRideBackend(): FakeRideBackend {
   const address = { pickupAddress: '', destinationAddress: '' };
+  const profile = {
+    name: '김서연',
+    email: 'a@b.c',
+    phoneNumber: '010-0000-0000',
+  };
   const driver = {
     name: '김민수',
     vehicle_number: '12가3456',
@@ -42,6 +47,7 @@ export function fakeRideBackend(): FakeRideBackend {
         startTime: localTime(),
         endTime: localTime(),
         driverId: 'u',
+        totalDistance: 0,
       };
       if (dispatch) dispatch.dispatchStatus = 'TRIP_READY';
     }
@@ -72,7 +78,10 @@ export function fakeRideBackend(): FakeRideBackend {
           email: 'a@b.c',
         });
       case 'GET /users/me':
-        return ok({ name: '김서연', email: 'a@b.c', phoneNumber: '010-0000-0000' });
+        return ok(profile);
+      case 'PATCH /users/me':
+        Object.assign(profile, input);
+        return ok({});
       case 'GET /drivers/u':
         return ok(driver);
       case 'PATCH /drivers/me/status':
@@ -104,14 +113,23 @@ export function fakeRideBackend(): FakeRideBackend {
         return ok({});
       case 'GET /trips/passengers/active':
         return isActive ? ok(trip) : { status: 204, body: null };
+      case 'GET /trips/t1':
+        return ok(trip);
       case 'GET /trips':
+      case 'GET /trips/passengers':
       case 'GET /trips/drivers':
-        return ok({ trips: trip ? [trip] : [] });
+        return ok({ trips: trip ? [trip] : [], totalCount: trip ? 1 : 0 });
       case 'PUT /trips/t1/start':
         if (trip) trip.status = 'STARTED';
         return ok({});
       case 'PUT /trips/t1/end':
-        if (trip) trip = { ...trip, status: 'ENDED', endTime: localTime() };
+        if (trip)
+          trip = {
+            ...trip,
+            status: 'ENDED',
+            endTime: localTime(),
+            totalDistance: input.totalDistance,
+          };
         paymentDue = Date.now() + DELAY_MS;
         return ok({});
       case 'GET /payments/trip/t1/payment':
@@ -121,7 +139,12 @@ export function fakeRideBackend(): FakeRideBackend {
         return ok({});
       case 'PUT /payments/driver/p1/confirm':
       case 'POST /payments/tosspay/confirm':
-        if (payment) payment.status = 'COMPLETED';
+        if (payment)
+          payment = {
+            ...payment,
+            status: 'COMPLETED',
+            approvedAt: localTime(),
+          };
         return ok({});
       case 'GET /payments/tosspay/ready':
         if (payment) payment.status = 'IN_PROCESS';
