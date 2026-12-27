@@ -134,7 +134,7 @@
 
     if (input !== ADMIN_TRIGGER_KEY) {
       alert("접근 권한이 없습니다.");
-      location.href = "/";
+      location.href = "/admin/index.html";
     } else {
       sessionStorage.setItem(UNLOCK_KEY, "true");
     }
@@ -186,7 +186,7 @@
 
       alert("관리자 등록이 완료되었습니다.");
       sessionStorage.removeItem(UNLOCK_KEY);
-      location.href = "/index.html";
+      location.href = "/admin/index.html";
 
     } catch (e) {
       console.error(e);

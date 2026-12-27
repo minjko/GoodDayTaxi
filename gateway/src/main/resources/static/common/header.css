@@ -38,34 +38,6 @@
     color: #aaa;
 }
 
-.top-indicators {
-    display: flex;
-    gap: 8px;
-}
-
-.btn-indicator {
-    background: rgba(0, 163, 139, 0.08);
-    color: #009688;
-    padding: 6px 12px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 600;
-    border: none;
-    cursor: pointer;
-    transition: 0.2s;
-    min-height: 32px;
-}
-.btn-indicator:hover {
-    background: rgba(0, 163, 139, 0.15);
-}
-.btn-indicator.warning {
-    background: rgba(233, 30, 99, 0.08);
-    color: #e91e63;
-}
-.btn-indicator.warning:hover {
-    background: rgba(233, 30, 99, 0.15);
-}
-
 .user-box {
     display: flex;
     align-items: center;

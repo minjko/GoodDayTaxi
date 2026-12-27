@@ -4,7 +4,7 @@ const API_BASE = "/api/v1/admin/dispatches";
     const role = localStorage.getItem("role");
     if (role !== "ADMIN" && role !== "MASTER_ADMIN") {
         alert("관리자만 접근할 수 있습니다.");
-        location.href = "/index.html";
+        location.href = "/admin/index.html";
     }
 })();
 
