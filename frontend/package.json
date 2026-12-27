@@ -12,6 +12,7 @@
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
     "build": "vite build",
+    "build:web": "vite build --mode web && node scripts/check-build.mjs",
     "check:build": "node scripts/check-build.mjs",
     "check": "npm run typecheck && npm run lint && npm test && npm run build && npm run check:build",
     "deploy:gateway": "vite build --mode gateway && node scripts/check-build.mjs && node scripts/copy-to-gateway.mjs"

@@ -22,7 +22,7 @@ else if (/unsafe-|\*/.test(csp.replaceAll(WILDCARD_ALLOWED, ''))) problems.push(
 if (/<script(?![^>]*\bsrc=)[^>]*>/.test(html)) problems.push('index.html에 인라인 스크립트가 있다.');
 
 const binary = /\.(woff2?|png|jpg|webp|ico)$/;
-const settings = ['.env.example', '.env.gateway', 'index.html', 'vite.config.ts', 'csp.ts'];
+const settings = ['.env.example', '.env.gateway', '.env.web', 'index.html', 'vite.config.ts', 'csp.ts'];
 const sources = [
   ...list(dist),
   ...list(path.join(root, 'src')),
