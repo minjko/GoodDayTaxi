@@ -1,12 +1,19 @@
-import { Navigate, useNavigate } from 'react-router';
+import { Navigate, useLocation, useNavigate } from 'react-router';
 import { CallForm } from '@/features/dispatch';
-import { isLive, RideStatus, useRequestCall } from '@/flows/ride';
+import { isLive, RideStatus, useRecentPlaces, useRequestCall } from '@/flows/ride';
 import { errorMessage } from '@/shared/api/errorMessage';
 import { Screen } from '@/shared/ui/Screen';
 import { PATH } from '../paths';
 
+/** 홈에서 최근 장소를 눌렀을 때 넘겨받는 값 */
+export interface CallPageState {
+  destination: string;
+}
+
 export function CallPage() {
   const navigate = useNavigate();
+  const { state } = useLocation() as { state: CallPageState | null };
+  const recentPlaces = useRecentPlaces();
   const request = useRequestCall();
   return (
     <Screen title="어디로 갈까요?" backTo={PATH.passengerHome}>
@@ -17,6 +24,8 @@ export function CallPage() {
             <Navigate to={PATH.passengerRide} replace />
           ) : (
             <CallForm
+              recentPlaces={recentPlaces}
+              initialDestination={state?.destination ?? ''}
               pending={request.isPending}
               error={errorMessage(request.error)}
               onSubmit={(call) =>

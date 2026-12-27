@@ -1,0 +1,51 @@
+.form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.recentTitle {
+  margin: 8px 0 4px;
+  font-size: var(--text-body);
+}
+
+.place {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.address,
+.date {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.address {
+  font-weight: 600;
+}
+
+.date {
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}

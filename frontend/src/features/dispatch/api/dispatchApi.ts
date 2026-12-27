@@ -34,8 +34,8 @@ const dispatchSchema = z
 
 export interface DispatchApi {
   request(call: CallRequest): Promise<Dispatch>;
-  /** 승객의 가장 최근 호출. 시간이 지나 끝난 호출은 나오지 않는다. */
-  latest(): Promise<Dispatch | null>;
+  /** 승객의 호출. 최근 호출이 먼저다. 시간이 지나 끝난 호출은 나오지 않는다. */
+  mine(): Promise<Dispatch[]>;
   cancel(id: string): Promise<void>;
   /** 기사에게 온 콜. 최근 콜이 먼저다. */
   incoming(): Promise<IncomingCall[]>;
@@ -54,9 +54,10 @@ export function createDispatchApi(api: ApiClient): DispatchApi {
         body: { pickupAddress: pickup.trim(), destinationAddress: destination.trim() },
         schema: dispatchSchema,
       }),
-    async latest() {
-      const all = await api.request('/api/v1/dispatches', { schema: z.array(dispatchSchema) });
-      return newestFirst(all)[0] ?? null;
+    async mine() {
+      return newestFirst(
+        await api.request('/api/v1/dispatches', { schema: z.array(dispatchSchema) }),
+      );
     },
     cancel: (id) => command(`/api/v1/dispatches/${encodeURIComponent(id)}/cancel`),
     async incoming() {

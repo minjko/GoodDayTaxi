@@ -1,0 +1,129 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--color-primary-soft);
+}
+
+.side {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 116px;
+  padding: 26px 20px;
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.brand {
+  font-weight: 700;
+}
+
+.taxi {
+  width: 120px;
+}
+
+/* 폰에서는 기사와 상태만 보여 준다. 정보를 불러오기 전에는 이름 자리에 그림을 둔다. */
+.side:has(.name) .brand,
+.side:has(.name) .taxi,
+.vehicle {
+  display: none;
+}
+
+.name {
+  color: var(--color-primary-soft);
+}
+
+.status {
+  font-size: 25px;
+}
+
+.toggle {
+  flex: none;
+  min-height: 52px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: #fff;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--text-button);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.toggle:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 16px 24px;
+}
+
+.logout {
+  margin-top: auto;
+}
+
+@media (min-width: 768px) {
+  .page {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+
+  .side {
+    position: sticky;
+    top: 0;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 28px;
+    height: 100dvh;
+    padding: 36px 28px;
+  }
+
+  .side .brand,
+  .side .taxi,
+  .side:has(.name) .brand,
+  .side:has(.name) .taxi {
+    display: block;
+  }
+
+  .brand {
+    font-size: 20px;
+  }
+
+  .taxi {
+    flex: none;
+    width: 210px;
+  }
+
+  .vehicle {
+    display: block;
+  }
+
+  .name {
+    font-size: 23px;
+    font-weight: 700;
+  }
+
+  .status {
+    display: block;
+    margin-top: 28px;
+  }
+
+  .toggle {
+    min-height: 68px;
+    margin-top: auto;
+  }
+
+  .content {
+    gap: 20px;
+    padding: 36px 32px 32px;
+  }
+}

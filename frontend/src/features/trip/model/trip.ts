@@ -8,6 +8,8 @@ export interface Trip {
   /** 운행을 시작하기 전에는 배정된 시각이다. */
   startedAt: Date;
   endedAt: Date | null;
+  /** 목록 조회에는 들어 있지 않다. */
+  driverId: string | null;
 }
 
 export interface TripReport {

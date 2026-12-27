@@ -1,0 +1,72 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--color-primary-soft);
+}
+
+.hero {
+  position: relative;
+  padding: 28px 20px 84px;
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.hero h1 {
+  margin-top: 18px;
+}
+
+.brand {
+  font-weight: 600;
+}
+
+.taxi {
+  position: absolute;
+  top: 22px;
+  right: 18px;
+  width: 112px;
+}
+
+.cards {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 640px;
+  margin: -56px auto 0;
+  padding: 0 16px 24px;
+}
+
+.label {
+  display: block;
+  color: var(--color-muted);
+  font-size: var(--text-caption);
+}
+
+.question {
+  font-size: 21px;
+}
+
+.recent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+
+.recent svg {
+  flex: none;
+}
+
+@media (min-width: 768px) {
+  .hero {
+    padding-inline: max(20px, calc((100% - 608px) / 2));
+  }
+
+  .taxi {
+    right: max(18px, calc((100% - 608px) / 2));
+    width: 150px;
+  }
+}

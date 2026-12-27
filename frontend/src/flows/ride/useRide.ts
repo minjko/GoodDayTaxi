@@ -1,5 +1,5 @@
 import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { CallRequest, IncomingCall } from '@/features/dispatch';
+import { recentPlaces, type CallRequest, type IncomingCall } from '@/features/dispatch';
 import type { Payment, PaymentMethod } from '@/features/payment';
 import type { TripReport } from '@/features/trip';
 import { loadDriverRide, loadPassengerRide } from './loadRide';
@@ -29,6 +29,16 @@ export function useRide(side: Side) {
     },
     refetchInterval: ({ state }) => (state.data && !isLive(state.data) ? false : POLL_MS),
   });
+}
+
+/** 최근에 간 곳. 없거나 불러오지 못하면 보여 주지 않으면 그만이라 오류를 알리지 않는다. */
+export function useRecentPlaces() {
+  const { dispatch } = useRideServices();
+  const { data = [] } = useQuery({
+    queryKey: ['recentPlaces'],
+    queryFn: async () => recentPlaces(await dispatch.mine(), 3),
+  });
+  return data;
 }
 
 /** 받을 수 있는 콜. 서버는 거절한 콜도 계속 보내므로 여기서 뺀다. */

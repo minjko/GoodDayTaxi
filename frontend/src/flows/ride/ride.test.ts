@@ -21,6 +21,7 @@ const trip = (stage: Trip['stage'], minute = 21, id = 't1'): Trip => ({
   stage,
   startedAt: at(minute),
   endedAt: stage === 'ended' ? at(minute + 5) : null,
+  driverId: 'driver',
 });
 const bill = (stage: Payment['stage']): Payment => ({
   id: 'p1',
@@ -64,6 +65,14 @@ describe('승객의 단계', () => {
     expect(passengerRide({ dispatch: null, ...none }, gone, NOW).phase).toBe('timedOut');
     const again = passengerRide({ dispatch: call('searching', 29, 'd2'), ...none }, gone, NOW);
     expect(again.phase).toBe('searching');
+  });
+
+  it('운행 중에도 그 운행을 부른 시각을 알려 준다', () => {
+    const inRide = (minute: number) =>
+      passengerRide({ dispatch: call('handedOver', minute), trip: trip('driving'), payment: null }, NONE, NOW);
+    expect(inRide(20)).toMatchObject({ requestedAt: at(20) });
+    // 운행보다 늦게 부른 호출은 그 운행의 호출이 아니다.
+    expect(inRide(25)).toMatchObject({ requestedAt: null });
   });
 
   it('결제가 끝내 만들어지지 않은 지난 운행에 갇히지 않는다', () => {

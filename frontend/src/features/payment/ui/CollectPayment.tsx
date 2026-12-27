@@ -1,8 +1,8 @@
 import { useState } from 'react';
+import { Actions } from '@/shared/ui/Actions';
 import { Button } from '@/shared/ui/Button';
 import { Notice } from '@/shared/ui/Notice';
 import { RadioGroup } from '@/shared/ui/RadioGroup';
-import { Stack } from '@/shared/ui/Stack';
 import { formatWon } from '../model/money';
 import { METHOD_LABEL, type Payment, type PaymentMethod } from '../model/payment';
 
@@ -40,7 +40,7 @@ export function CollectPayment({
   }
 
   return (
-    <Stack>
+    <>
       <RadioGroup
         label="결제 방법"
         options={OPTIONS}
@@ -51,23 +51,25 @@ export function CollectPayment({
         }}
         error={isMissing ? '결제 방법을 골라 주세요.' : undefined}
       />
-      <Notice>{error}</Notice>
-      {isWaitingForApp ? (
-        <>
-          <p>승객이 앱에서 결제하고 있어요. 기다리지 않고 다음 콜을 받아도 돼요.</p>
-          <Button variant="quiet" onClick={onNextCall}>
-            다음 콜 받기
+      <Actions>
+        <Notice>{error}</Notice>
+        {isWaitingForApp ? (
+          <>
+            <p>승객이 앱에서 결제하고 있어요. 기다리지 않고 다음 콜을 받아도 돼요.</p>
+            <Button variant="quiet" onClick={onNextCall}>
+              다음 콜 받기
+            </Button>
+          </>
+        ) : (
+          <Button large pending={pending} onClick={collect}>
+            {picked === 'toss'
+              ? '승객 앱으로 결제 요청'
+              : picked
+                ? `${METHOD_LABEL[picked]} ${formatWon(payment.amount)} 받았어요`
+                : '결제 방법을 골라 주세요'}
           </Button>
-        </>
-      ) : (
-        <Button pending={pending} onClick={collect}>
-          {picked === 'toss'
-            ? '승객 앱으로 결제 요청'
-            : picked
-              ? `${METHOD_LABEL[picked]} ${formatWon(payment.amount)} 받았어요`
-              : '결제 방법을 골라 주세요'}
-        </Button>
-      )}
-    </Stack>
+        )}
+      </Actions>
+    </>
   );
 }

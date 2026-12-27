@@ -4,7 +4,7 @@ import { PATH } from '../paths';
 
 export function RidePage() {
   return (
-    <Screen title="이용 상세" backTo={PATH.passengerHome}>
+    <Screen backTo={PATH.passengerHome}>
       <RideStatus side="passenger">
         {(ride) => (
           <PassengerRide ride={ride} callPath={PATH.passengerCall} homePath={PATH.passengerHome} />

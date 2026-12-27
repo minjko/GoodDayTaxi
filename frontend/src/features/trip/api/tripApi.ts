@@ -19,6 +19,7 @@ const tripSchema = z
     destinationAddress: z.string(),
     startTime: serverTime,
     endTime: serverTime.nullable(),
+    driverId: z.string().nullish(),
   })
   .transform((raw): Trip => {
     const stage = STAGE[raw.status] ?? 'unknown';
@@ -30,6 +31,7 @@ const tripSchema = z
       startedAt: raw.startTime,
       // 서버는 끝나지 않은 운행에도 종료 시각을 채워 보낸다.
       endedAt: stage === 'ended' ? raw.endTime : null,
+      driverId: raw.driverId ?? null,
     };
   });
 

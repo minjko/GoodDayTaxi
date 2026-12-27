@@ -32,12 +32,12 @@ async function fillAndSubmit(user: ReturnType<typeof userEvent.setup>) {
 describe('로그인 화면', () => {
   it.each([
     ['PASSENGER', '굿데이택시', '/passenger'],
-    ['DRIVER', '기사 홈', '/driver'],
+    ['DRIVER', '굿데이택시 기사', '/driver'],
   ])('%s를 자기 홈으로 보낸다', async (role, title, path) => {
     const sent = fakeServer(({ path }) => (path.endsWith('/login') ? loginReply(role) : new Error()));
     const { router, user } = await open('/');
     await fillAndSubmit(user);
-    expect(await screen.findByRole('heading', { name: title })).toBeVisible();
+    expect(await screen.findByText(title)).toBeVisible();
     expect(router.state.location.pathname).toBe(path);
     expect(sent.filter(({ method }) => method === 'POST')).toHaveLength(1);
     expect(sent[0]?.body).toEqual({ email: 'a@b.c', password: 'pw-example' });
@@ -79,7 +79,7 @@ describe('로그인 화면', () => {
     await user.click(screen.getByRole('button'));
     expect(screen.getByRole('button')).toBeDisabled();
     reply.resolve(loginReply('PASSENGER'));
-    await screen.findByRole('heading', { name: '굿데이택시' });
+    await screen.findByRole('heading', { name: '오늘은 어디로 가세요?' });
     expect(sent.filter(({ method }) => method === 'POST')).toHaveLength(1);
   });
 });
@@ -118,6 +118,6 @@ describe('접근 제한', () => {
     const { user } = await open('/passenger');
     fakeServer(() => ok({ accessToken: 'a1', refreshToken: 'r1' }));
     await user.click(screen.getByRole('button', { name: '다시 시도' }));
-    expect(await screen.findByRole('heading', { name: '굿데이택시' })).toBeVisible();
+    expect(await screen.findByRole('heading', { name: '오늘은 어디로 가세요?' })).toBeVisible();
   });
 });

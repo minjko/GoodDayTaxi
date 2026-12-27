@@ -17,6 +17,20 @@ export interface Dispatch {
 /** 기사에게 온 콜 */
 export type IncomingCall = Omit<Dispatch, 'stage'>;
 
+export interface RecentPlace {
+  address: string;
+  date: Date;
+}
+
+/** 같은 곳은 가장 최근 것 하나만 남긴다. 최근 호출이 먼저인 목록을 받는다. */
+export function recentPlaces(calls: readonly Dispatch[], limit: number): RecentPlace[] {
+  const places = new Map<string, RecentPlace>();
+  for (const { stage, destination, requestedAt } of calls)
+    if (stage !== 'canceled' && !places.has(destination))
+      places.set(destination, { address: destination, date: requestedAt });
+  return [...places.values()].slice(0, limit);
+}
+
 export interface CallRequest {
   pickup: string;
   destination: string;

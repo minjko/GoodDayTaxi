@@ -7,7 +7,7 @@ export function IncomingCallPage() {
   const { callId = '' } = useParams();
   const navigate = useNavigate();
   return (
-    <Screen title="콜 상세" backTo={PATH.driverHome}>
+    <Screen wide backTo={PATH.driverHome}>
       <IncomingCallDetail
         callId={callId}
         onAnswered={() => void navigate(PATH.driverHome, { replace: true })}

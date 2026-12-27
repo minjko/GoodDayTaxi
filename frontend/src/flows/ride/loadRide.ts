@@ -14,7 +14,7 @@ export interface RideApis {
  * 묻는 사이에 상태가 바뀌어도 단계를 건너뛰어 보지 않는다. 필요 없는 요청은 보내지 않는다.
  */
 export async function loadPassengerRide(apis: RideApis, previous: Ride): Promise<Ride> {
-  const dispatch = await apis.dispatch.latest();
+  const [dispatch = null] = await apis.dispatch.mine();
   const active = await apis.trip.passengerActive();
   const isSearching = dispatch?.stage === 'searching';
   const trip = active ?? (isSearching ? null : await apis.trip.passengerLatest());

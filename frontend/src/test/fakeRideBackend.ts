@@ -17,6 +17,13 @@ const lost = () => new TypeError('Failed to fetch');
 
 export function fakeRideBackend(): FakeRideBackend {
   const address = { pickupAddress: '', destinationAddress: '' };
+  const driver = {
+    name: '김민수',
+    vehicle_number: '12가3456',
+    vehicle_type: '쏘나타',
+    vehicle_color: '흰색',
+    online_status: 'ONLINE',
+  };
   let dispatch: Record<string, unknown> | null = null;
   let trip: Record<string, unknown> | null = null;
   let payment: Record<string, unknown> | null = null;
@@ -34,6 +41,7 @@ export function fakeRideBackend(): FakeRideBackend {
         status: 'READY',
         startTime: localTime(),
         endTime: localTime(),
+        driverId: 'u',
       };
       if (dispatch) dispatch.dispatchStatus = 'TRIP_READY';
     }
@@ -63,6 +71,13 @@ export function fakeRideBackend(): FakeRideBackend {
           role: input.email,
           email: 'a@b.c',
         });
+      case 'GET /users/me':
+        return ok({ name: '김서연', email: 'a@b.c', phoneNumber: '010-0000-0000' });
+      case 'GET /drivers/u':
+        return ok(driver);
+      case 'PATCH /drivers/me/status':
+        driver.online_status = input.online_status ?? '';
+        return ok({});
       case 'POST /dispatches':
         address.pickupAddress = input.pickupAddress ?? '';
         address.destinationAddress = input.destinationAddress ?? '';

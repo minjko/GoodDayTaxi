@@ -49,7 +49,7 @@ async function call(passenger: App) {
   await passenger.follow(/택시 부르기/);
   await passenger.type('출발지', '홍대입구역');
   await passenger.type('도착지', '합정역');
-  await passenger.press('호출하기');
+  await passenger.press('택시 부르기');
 }
 
 /** 호출부터 기사가 운행을 끝낼 때까지 */
@@ -59,7 +59,7 @@ async function rideToFare(passenger: App, driver: App) {
 
   await wait();
   await driver.follow(/홍대입구역/);
-  await driver.press('수락');
+  await driver.press('콜 받기');
   driver.see('운행을 준비하고 있어요');
 
   await wait();
@@ -71,14 +71,17 @@ async function rideToFare(passenger: App, driver: App) {
   await wait();
   passenger.see('도착지로 가고 있어요');
 
-  await driver.type('운행 거리(km)', '3.5');
+  passenger.see('12가 3456');
+  await driver.press('도착했어요');
+  await driver.type('이동 거리(km)', '3.5');
   await driver.type('운행 시간(분)', '12');
-  await driver.press('운행 종료');
+  await driver.press('운행 종료하기');
   driver.see('요금을 계산하고 있어요');
 
   await wait();
   await wait();
-  passenger.see('요금은 7,940원이에요');
+  driver.see('요금은 7,940원이에요');
+  passenger.see(/7,940원이에요/);
 }
 
 describe('호출부터 결제까지', () => {
@@ -110,7 +113,8 @@ describe('호출부터 결제까지', () => {
 
     await wait();
     passenger.see('결제가 끝났어요');
-    passenger.see('현금 7,940원');
+    passenger.see('현금');
+    passenger.see('7,940원');
     expect(server.sent('POST', /dispatches$/)).toHaveLength(1);
     expect(server.sent('PUT', /\/end$/)[0]?.body).toMatchObject({
       totalDistance: 3.5,
@@ -159,12 +163,35 @@ describe('호출부터 결제까지', () => {
     expect(confirm?.headers['Idempotency-Key']).toBeTruthy();
   });
 
+  it('쉬는 동안에는 콜을 묻지 않고, 다시 받겠다고 하면 묻는다', async () => {
+    const driver = await openApp('DRIVER');
+    await driver.press('쉬기');
+    driver.see('지금은 쉬고 있어요');
+    const asked = server.sent('GET', /pending$/).length;
+    await wait();
+    expect(server.sent('GET', /pending$/)).toHaveLength(asked);
+    await driver.press('콜 받기');
+    driver.see('콜을 기다리고 있어요');
+  });
+
+  it('최근에 간 곳을 누르면 도착지를 채운다', async () => {
+    const passenger = await openApp('PASSENGER');
+    const driver = await openApp('DRIVER');
+    await rideToFare(passenger, driver);
+    await driver.choose('현금');
+    await driver.press('현금 7,940원 받았어요');
+    await wait();
+    await passenger.follow('홈으로');
+    await passenger.follow(/최근에 간 곳/);
+    expect(passenger.view.getByLabelText('도착지')).toHaveValue('합정역');
+  });
+
   it('호출을 취소하면 다시 호출할 수 있다', async () => {
     const passenger = await openApp('PASSENGER');
     await call(passenger);
     await passenger.press('호출 취소');
     passenger.see('이용이 취소됐어요');
-    await passenger.follow('다시 호출하기');
+    await passenger.follow('다시 부르기');
     expect(passenger.view.getByLabelText('출발지')).toBeInTheDocument();
   });
 

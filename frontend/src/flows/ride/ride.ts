@@ -16,8 +16,7 @@ export type Ride =
   | { phase: 'none' }
   | { phase: 'searching'; dispatchId: string; route: Route; requestedAt: Date }
   | { phase: 'preparing'; route: Route; since: Date; dispatchId: string; afterTripId: string | null }
-  | { phase: 'ready' | 'driving'; route: Route; trip: Trip }
-  | { phase: 'settling'; route: Route; trip: Trip }
+  | { phase: 'ready' | 'driving' | 'settling'; route: Route; trip: Trip; requestedAt: Date | null }
   | { phase: 'paying' | 'completed'; route: Route; trip: Trip; payment: Payment }
   | { phase: 'canceled'; route: Route }
   | { phase: 'timedOut'; dispatchId: string; route: Route; requestedAt: Date }
@@ -42,12 +41,21 @@ const SETTLING_LIMIT_MS = 10 * 60 * 1000;
 
 const routeOf = ({ pickup, destination }: Route): Route => ({ pickup, destination });
 
-function rideOfTrip(trip: Trip, payment: Payment | null, now: Date): Ride {
+/** 운행에는 호출 번호가 없다. 호출한 뒤에 만들어진 운행이면 그 호출의 운행으로 본다. */
+const isTripOf = (trip: Trip, dispatch: Dispatch) => trip.startedAt >= dispatch.requestedAt;
+
+function rideOfTrip(
+  trip: Trip,
+  payment: Payment | null,
+  now: Date,
+  dispatch: Dispatch | null = null,
+): Ride {
   const route = routeOf(trip);
+  const requestedAt = dispatch && isTripOf(trip, dispatch) ? dispatch.requestedAt : null;
   switch (trip.stage) {
     case 'ready':
     case 'driving':
-      return { phase: trip.stage, route, trip };
+      return { phase: trip.stage, route, trip, requestedAt };
     case 'canceled':
       return { phase: 'canceled', route };
     case 'unknown':
@@ -55,7 +63,9 @@ function rideOfTrip(trip: Trip, payment: Payment | null, now: Date): Ride {
     case 'ended': {
       if (!payment) {
         const age = now.getTime() - (trip.endedAt ?? trip.startedAt).getTime();
-        return age < SETTLING_LIMIT_MS ? { phase: 'settling', route, trip } : { phase: 'none' };
+        return age < SETTLING_LIMIT_MS
+          ? { phase: 'settling', route, trip, requestedAt }
+          : { phase: 'none' };
       }
       switch (payment.stage) {
         case 'unpaid':
@@ -82,7 +92,8 @@ export function passengerRide(
   now: Date,
 ): Ride {
   // 진행 중인 운행이 있으면 호출이 어떤 상태든 운행이 우선이다.
-  if (trip?.stage === 'ready' || trip?.stage === 'driving') return rideOfTrip(trip, payment, now);
+  if (trip?.stage === 'ready' || trip?.stage === 'driving')
+    return rideOfTrip(trip, payment, now, dispatch);
 
   // 서버는 시간이 지나 끝난 호출을 목록에서 뺀다. 기다리던 호출이 사라졌으면 그 뜻이다.
   if (previous.phase === 'searching' || previous.phase === 'timedOut') {
@@ -90,11 +101,10 @@ export function passengerRide(
     if (isGone) return { ...previous, phase: 'timedOut' };
   }
 
-  const unpaid = trip ? rideOfTrip(trip, payment, now) : null;
+  const unpaid = trip ? rideOfTrip(trip, payment, now, dispatch) : null;
   if (!dispatch) return unpaid ?? { phase: 'none' };
 
-  // 운행에는 호출 번호가 없다. 호출한 뒤에 만들어진 운행이면 그 호출의 운행으로 본다.
-  const isTripOfCall = trip !== null && trip.startedAt >= dispatch.requestedAt;
+  const isTripOfCall = trip !== null && isTripOf(trip, dispatch);
   const route = routeOf(dispatch);
   switch (dispatch.stage) {
     case 'searching':

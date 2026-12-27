@@ -1,18 +1,21 @@
 import { useRef, useState, type SubmitEvent } from 'react';
+import { Actions } from '@/shared/ui/Actions';
 import { Button } from '@/shared/ui/Button';
+import { Card } from '@/shared/ui/Card';
 import { Notice } from '@/shared/ui/Notice';
-import { Stack } from '@/shared/ui/Stack';
 import { TextField } from '@/shared/ui/TextField';
 import { parseEndTrip, type EndTripErrors } from '../model/endTripForm';
 import type { TripReport } from '../model/trip';
+import styles from './EndTripForm.module.css';
 
 interface EndTripFormProps {
   pending: boolean;
   error: string | undefined;
   onSubmit: (report: TripReport) => void;
+  onBack: () => void;
 }
 
-export function EndTripForm({ pending, error, onSubmit }: EndTripFormProps) {
+export function EndTripForm({ pending, error, onSubmit, onBack }: EndTripFormProps) {
   const [distance, setDistance] = useState('');
   const [duration, setDuration] = useState('');
   const [errors, setErrors] = useState<EndTripErrors>({});
@@ -33,38 +36,50 @@ export function EndTripForm({ pending, error, onSubmit }: EndTripFormProps) {
 
   return (
     <form
+      className={styles.form}
       noValidate
       onSubmit={(event: SubmitEvent<HTMLFormElement>) => {
         event.preventDefault();
         submit();
       }}
     >
-      <Stack>
-        <TextField
-          ref={distanceRef}
-          label="운행 거리(km)"
-          name="distance"
-          inputMode="decimal"
-          autoComplete="off"
-          value={distance}
-          onChange={(event) => setDistance(event.target.value)}
-          error={errors.distance}
-        />
-        <TextField
-          ref={durationRef}
-          label="운행 시간(분)"
-          name="duration"
-          inputMode="numeric"
-          autoComplete="off"
-          value={duration}
-          onChange={(event) => setDuration(event.target.value)}
-          error={errors.duration}
-        />
+      <div className={styles.fields}>
+        <Card>
+          <TextField
+            ref={distanceRef}
+            label="이동 거리(km)"
+            unit="km"
+            name="distance"
+            inputMode="decimal"
+            autoComplete="off"
+            value={distance}
+            onChange={(event) => setDistance(event.target.value)}
+            error={errors.distance}
+          />
+        </Card>
+        <Card>
+          <TextField
+            ref={durationRef}
+            label="운행 시간(분)"
+            unit="분"
+            name="duration"
+            inputMode="numeric"
+            autoComplete="off"
+            value={duration}
+            onChange={(event) => setDuration(event.target.value)}
+            error={errors.duration}
+          />
+        </Card>
+      </div>
+      <Actions>
         <Notice>{error}</Notice>
-        <Button type="submit" pending={pending}>
-          {pending ? '종료하고 있어요' : '운행 종료'}
+        <Button type="submit" large pending={pending}>
+          {pending ? '종료하고 있어요' : '운행 종료하기'}
         </Button>
-      </Stack>
+        <Button variant="quiet" pending={pending} onClick={onBack}>
+          아직 운행 중이에요
+        </Button>
+      </Actions>
     </form>
   );
 }
