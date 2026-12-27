@@ -1,9 +1,16 @@
-.screen {
+.frame {
   display: flex;
   flex-direction: column;
-  gap: 28px;
-  max-width: 640px;
   min-height: 100dvh;
+}
+
+.screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 28px;
+  width: 100%;
+  max-width: 640px;
   margin: 0 auto;
   padding: 16px var(--space-page) max(28px, env(safe-area-inset-bottom));
 }

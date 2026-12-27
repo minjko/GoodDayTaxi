@@ -10,20 +10,25 @@ interface ScreenProps {
   backTo?: string;
   /** 태블릿에서 가로로 넓게 쓴다. */
   wide?: boolean;
+  /** 아래쪽 메뉴 */
+  tabs?: ReactNode;
   children: ReactNode;
 }
 
 /** 한 가지 정보나 일만 다루는 화면의 틀 */
-export function Screen({ title, backTo, wide = false, children }: ScreenProps) {
+export function Screen({ title, backTo, wide = false, tabs, children }: ScreenProps) {
   return (
-    <main className={wide ? `${styles.screen} ${styles.wide}` : styles.screen}>
-      {backTo && (
-        <Link to={backTo} className={styles.back} aria-label="뒤로">
-          <Icon name="back" />
-        </Link>
-      )}
-      {title && <h1>{title}</h1>}
-      {children}
-    </main>
+    <div className={styles.frame}>
+      <main className={wide ? `${styles.screen} ${styles.wide}` : styles.screen}>
+        {backTo && (
+          <Link to={backTo} className={styles.back} aria-label="뒤로">
+            <Icon name="back" />
+          </Link>
+        )}
+        {title && <h1>{title}</h1>}
+        {children}
+      </main>
+      {tabs}
+    </div>
   );
 }
