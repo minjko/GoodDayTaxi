@@ -1,5 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
+import { AccountProvider } from '@/features/account';
 import { SessionProvider } from '@/features/auth';
 import { RideProvider } from '@/flows/ride';
 import type { Services } from './createServices';
@@ -8,7 +9,9 @@ export function AppProviders({ services, children }: { services: Services; child
   return (
     <SessionProvider session={services.session}>
       <QueryClientProvider client={services.queryClient}>
-        <RideProvider services={services.ride}>{children}</RideProvider>
+        <AccountProvider api={services.account}>
+          <RideProvider services={services.ride}>{children}</RideProvider>
+        </AccountProvider>
       </QueryClientProvider>
     </SessionProvider>
   );

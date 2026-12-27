@@ -1,4 +1,5 @@
 import { QueryClient } from '@tanstack/react-query';
+import { createAccountApi, type AccountApi } from '@/features/account';
 import { createAuthApi, createSession, type Session } from '@/features/auth';
 import { createDispatchApi } from '@/features/dispatch';
 import { createCheckout, createPaymentApi } from '@/features/payment';
@@ -13,6 +14,7 @@ import { createTabStore } from '@/shared/platform/textStore';
 export interface Services {
   session: Session;
   queryClient: QueryClient;
+  account: AccountApi;
   ride: RideServices;
 }
 
@@ -43,6 +45,7 @@ export function createServices(
   return {
     session,
     queryClient,
+    account: createAccountApi(api),
     ride: {
       dispatch: createDispatchApi(api),
       trip: createTripApi(api),
