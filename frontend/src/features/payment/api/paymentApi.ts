@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { ApiError } from '@/shared/api/apiError';
 import type { ApiClient } from '@/shared/api/client';
+import { serverTime } from '@/shared/api/serverTime';
 import type {
   ApprovedCheckout,
   CheckoutOrder,
@@ -14,8 +15,8 @@ const STAGE: Record<string, PaymentStage> = {
   IN_PROCESS: 'unpaid',
   FAILED: 'unpaid',
   COMPLETED: 'paid',
-  CANCELED: 'closed',
-  REFUNDED: 'closed',
+  CANCELED: 'canceled',
+  REFUNDED: 'refunded',
 };
 const METHOD = { CASH: 'cash', CARD: 'card', TOSS_PAY: 'toss' } as const;
 const SERVER_METHOD: Record<PaymentMethod, keyof typeof METHOD> = {
@@ -31,18 +32,18 @@ const paymentSchema = z
     amount: z.number().int().nonnegative(),
     status: z.string(),
     method: z.enum(['CASH', 'CARD', 'TOSS_PAY']),
+    approvedAt: serverTime.nullable(),
   })
-  .transform(
-    (raw): Payment => ({
-      id: raw.paymentId,
-      tripId: raw.tripId,
-      amount: raw.amount,
-      stage: STAGE[raw.status] ?? 'unknown',
-      method: METHOD[raw.method],
-      isInProgress: raw.status === 'IN_PROCESS',
-      lastTryFailed: raw.status === 'FAILED',
-    }),
-  );
+  .transform((raw): Payment => ({
+    id: raw.paymentId,
+    tripId: raw.tripId,
+    amount: raw.amount,
+    stage: STAGE[raw.status] ?? 'unknown',
+    method: METHOD[raw.method],
+    isInProgress: raw.status === 'IN_PROCESS',
+    lastTryFailed: raw.status === 'FAILED',
+    paidAt: raw.approvedAt,
+  }));
 
 /** 서버는 예전 화면의 주소를 준다. 그 주소로 이동하지 않고 필요한 값만 꺼낸다. */
 const orderSchema = z

@@ -7,11 +7,20 @@ import { Notice } from '@/shared/ui/Notice';
 import { useRideServices } from '../RideContext';
 import { useConfirmCheckout } from '../useRide';
 
+/** 승객이 아직 내지 않은 요금. 앱에서 낼 수 있는 것은 토스로 요청받은 결제뿐이다. */
+export function PayFare({ payment }: { payment: Payment }) {
+  return payment.method === 'toss' ? (
+    <AppPayment payment={payment} />
+  ) : (
+    <p>현금이나 카드는 기사님께 직접 내 주세요. 앱에서 결제하려면 기사님께 말씀해 주세요.</p>
+  );
+}
+
 /**
  * 승객 앱에서 하는 결제. 순서는 준비, 결제창, 확정이다.
  * 결제창에서 돌아오면 보관해 둔 승인이 있으므로 바로 확정부터 한다.
  */
-export function AppPayment({ payment }: { payment: Payment }) {
+function AppPayment({ payment }: { payment: Payment }) {
   const { checkout, paymentWidget, payment: api } = useRideServices();
   const confirm = useConfirmCheckout();
   const prepare = useMutation({ mutationFn: () => api.prepare(payment.tripId) });

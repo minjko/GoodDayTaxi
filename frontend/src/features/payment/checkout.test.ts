@@ -13,6 +13,7 @@ const payment: Payment = {
   method: 'toss',
   isInProgress: true,
   lastTryFailed: false,
+  paidAt: null,
 };
 
 describe('결제 확정', () => {

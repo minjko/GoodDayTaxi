@@ -1,7 +1,14 @@
-import { skipToken, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  skipToken,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { recentPlaces, type CallRequest, type IncomingCall } from '@/features/dispatch';
 import type { Payment, PaymentMethod } from '@/features/payment';
 import type { TripReport } from '@/features/trip';
+import { loadHistory, loadPastRide } from './history';
 import { loadDriverRide, loadPassengerRide } from './loadRide';
 import { isLive, type Ride } from './ride';
 import { useRideServices } from './RideContext';
@@ -11,6 +18,7 @@ const POLL_MS = 3000;
 
 type Side = 'passenger' | 'driver';
 const rideKey = (side: Side) => ['ride', side] as const;
+const HISTORY_KEY = ['history'] as const;
 const CALLS_KEY = ['incomingCalls'] as const;
 /** 이 기기에서 거절한 콜 번호. 로그아웃하면 다른 서버 데이터와 함께 지워진다. */
 const REJECTED_KEY = ['rejectedCalls'] as const;
@@ -28,6 +36,26 @@ export function useRide(side: Side) {
         : loadDriverRide(services, previous);
     },
     refetchInterval: ({ state }) => (state.data && !isLive(state.data) ? false : POLL_MS),
+  });
+}
+
+/** 지난 이용과 결제. 두 화면이 같은 자료를 나눠 쓴다. */
+export function useHistory(side: Side) {
+  const services = useRideServices();
+  return useInfiniteQuery({
+    queryKey: [...HISTORY_KEY, side],
+    queryFn: ({ pageParam }) => loadHistory(services, side, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: ({ nextPage }) => nextPage,
+    select: ({ pages }) => pages.flatMap(({ rides }) => rides),
+  });
+}
+
+export function usePastRide(tripId: string) {
+  const services = useRideServices();
+  return useQuery({
+    queryKey: [...HISTORY_KEY, 'one', tripId],
+    queryFn: () => loadPastRide(services, tripId),
   });
 }
 
@@ -66,7 +94,11 @@ function useRideAction<Input>(side: Side, act: (input: Input) => Promise<void>) 
   const client = useQueryClient();
   return useMutation({
     mutationFn: act,
-    onSettled: () => client.invalidateQueries({ queryKey: rideKey(side) }),
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: rideKey(side) }),
+        client.invalidateQueries({ queryKey: HISTORY_KEY }),
+      ]),
   });
 }
 

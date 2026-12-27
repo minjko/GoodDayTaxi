@@ -17,7 +17,8 @@ interface CollectPaymentProps {
   pending: boolean;
   error: string | undefined;
   onCollect: (method: PaymentMethod) => void;
-  onNextCall: () => void;
+  /** 앱 결제를 기다리지 않고 다음 콜을 받을 수 있는 화면에서만 넘긴다. */
+  onNextCall?: () => void;
 }
 
 /** 기사가 요금을 받는 화면. 서버는 결제를 늘 카드로 만들어 두므로, 카드도 기사가 직접 골라야 한다. */
@@ -55,10 +56,15 @@ export function CollectPayment({
         <Notice>{error}</Notice>
         {isWaitingForApp ? (
           <>
-            <p>승객이 앱에서 결제하고 있어요. 기다리지 않고 다음 콜을 받아도 돼요.</p>
-            <Button variant="quiet" onClick={onNextCall}>
-              다음 콜 받기
-            </Button>
+            <p>
+              승객이 앱에서 결제하고 있어요.
+              {onNextCall && ' 기다리지 않고 다음 콜을 받아도 돼요.'}
+            </p>
+            {onNextCall && (
+              <Button variant="quiet" onClick={onNextCall}>
+                다음 콜 받기
+              </Button>
+            )}
           </>
         ) : (
           <Button large pending={pending} onClick={collect}>

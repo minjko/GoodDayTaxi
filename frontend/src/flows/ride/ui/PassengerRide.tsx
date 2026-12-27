@@ -15,7 +15,7 @@ import { StatusHeading } from '@/shared/ui/StatusHeading';
 import { Timeline } from '@/shared/ui/Timeline';
 import type { Ride } from '../ride';
 import { useCancelCall } from '../useRide';
-import { AppPayment } from './AppPayment';
+import { PayFare } from './AppPayment';
 import { passengerSteps, passengerTitle } from './passengerSteps';
 import { WaitingLong } from './WaitingLong';
 
@@ -108,13 +108,7 @@ export function PassengerRide({ ride, callPath, homePath }: PassengerRideProps) 
             }}
           />
           <Actions>
-            {ride.payment.method === 'toss' ? (
-              <AppPayment payment={ride.payment} />
-            ) : (
-              <p>
-                현금이나 카드는 기사님께 직접 내 주세요. 앱에서 결제하려면 기사님께 말씀해 주세요.
-              </p>
-            )}
+            <PayFare payment={ride.payment} />
           </Actions>
         </>
       );

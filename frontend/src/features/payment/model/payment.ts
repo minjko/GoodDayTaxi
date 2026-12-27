@@ -1,4 +1,12 @@
-export type PaymentStage = 'unpaid' | 'paid' | 'closed' | 'unknown';
+export type PaymentStage = 'unpaid' | 'paid' | 'refunded' | 'canceled' | 'unknown';
+
+export const STAGE_LABEL: Record<PaymentStage, string> = {
+  unpaid: '결제 대기',
+  paid: '결제 완료',
+  refunded: '환불 완료',
+  canceled: '결제 취소',
+  unknown: '확인 중',
+};
 
 export type PaymentMethod = 'cash' | 'card' | 'toss';
 
@@ -19,6 +27,7 @@ export interface Payment {
   isInProgress: boolean;
   /** 직전 결제 시도가 실패했는지 */
   lastTryFailed: boolean;
+  paidAt: Date | null;
 }
 
 /** 결제창을 여는 데 필요한 값. 금액은 서버가 정한 것만 쓴다. */

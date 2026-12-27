@@ -15,9 +15,25 @@ export interface Route {
 export type Ride =
   | { phase: 'none' }
   | { phase: 'searching'; dispatchId: string; route: Route; requestedAt: Date }
-  | { phase: 'preparing'; route: Route; since: Date; dispatchId: string; afterTripId: string | null }
-  | { phase: 'ready' | 'driving' | 'settling'; route: Route; trip: Trip; requestedAt: Date | null }
-  | { phase: 'paying' | 'completed'; route: Route; trip: Trip; payment: Payment }
+  | {
+      phase: 'preparing';
+      route: Route;
+      since: Date;
+      dispatchId: string;
+      afterTripId: string | null;
+    }
+  | {
+      phase: 'ready' | 'driving' | 'settling';
+      route: Route;
+      trip: Trip;
+      requestedAt: Date | null;
+    }
+  | {
+      phase: 'paying' | 'completed';
+      route: Route;
+      trip: Trip;
+      payment: Payment;
+    }
   | { phase: 'canceled'; route: Route }
   | { phase: 'timedOut'; dispatchId: string; route: Route; requestedAt: Date }
   | { phase: 'unknown' };
@@ -39,7 +55,10 @@ export const isLive = (ride: Ride) => LIVE.includes(ride.phase);
 /** 이 시간이 지나도 결제가 없으면 결제할 것이 없는 지난 운행으로 본다. */
 const SETTLING_LIMIT_MS = 10 * 60 * 1000;
 
-const routeOf = ({ pickup, destination }: Route): Route => ({ pickup, destination });
+const routeOf = ({ pickup, destination }: Route): Route => ({
+  pickup,
+  destination,
+});
 
 /** 운행에는 호출 번호가 없다. 호출한 뒤에 만들어진 운행이면 그 호출의 운행으로 본다. */
 const isTripOf = (trip: Trip, dispatch: Dispatch) => trip.startedAt >= dispatch.requestedAt;
@@ -72,7 +91,8 @@ function rideOfTrip(
           return { phase: 'paying', route, trip, payment };
         case 'paid':
           return { phase: 'completed', route, trip, payment };
-        case 'closed':
+        case 'refunded':
+        case 'canceled':
           return { phase: 'none' };
         case 'unknown':
           return { phase: 'unknown' };
@@ -136,7 +156,8 @@ export function passengerRide(
 
 export function driverRide({ trip, payment }: Snapshot, previous: Ride, now: Date): Ride {
   // 수락한 콜의 운행은 몇 초 뒤에 만들어진다. 새 운행이 보일 때까지 준비 중으로 둔다.
-  if (previous.phase === 'preparing' && previous.afterTripId === (trip?.id ?? null)) return previous;
+  if (previous.phase === 'preparing' && previous.afterTripId === (trip?.id ?? null))
+    return previous;
   if (!trip) return { phase: 'none' };
   return rideOfTrip(trip, payment, now);
 }
