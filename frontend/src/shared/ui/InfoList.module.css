@@ -1,0 +1,25 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
+}
+
+.list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.list dt {
+  flex: none;
+  color: var(--color-muted);
+}
+
+.list dd {
+  min-width: 0;
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+  overflow-wrap: anywhere;
+}

@@ -19,17 +19,19 @@ export function RadioGroup<Value extends string>({
   return (
     <fieldset className={styles.group} aria-describedby={error ? errorId : undefined}>
       <legend>{label}</legend>
-      {options.map((option) => (
-        <label key={option.value} className={styles.option}>
-          <input
-            type="radio"
-            name={name}
-            checked={value === option.value}
-            onChange={() => onChange(option.value)}
-          />
-          {option.label}
-        </label>
-      ))}
+      <div className={styles.options}>
+        {options.map((option) => (
+          <label key={option.value} className={styles.option}>
+            <input
+              type="radio"
+              name={name}
+              checked={value === option.value}
+              onChange={() => onChange(option.value)}
+            />
+            {option.label}
+          </label>
+        ))}
+      </div>
       {error && (
         <p id={errorId} className={styles.error}>
           {error}

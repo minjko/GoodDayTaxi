@@ -1,0 +1,9 @@
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.heading p {
+  color: var(--color-muted);
+}

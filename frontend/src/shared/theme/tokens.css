@@ -3,6 +3,7 @@
   --color-primary-pressed: #4f28b8;
   --color-primary-soft: #f1edfb;
   --color-primary-light: #c9b8ff;
+  --color-primary-track: #e3dbf5;
   --color-ink: #211a33;
   --color-muted: #625b73;
   --color-line: #8f86a8;
@@ -10,15 +11,17 @@
   --color-danger: #b3261e;
   --color-danger-soft: #fdeceb;
 
-  --text-title: 27px;
+  --text-title: 28px;
   --text-subtitle: 22px;
   --text-input: 19px;
   --text-button: 18px;
   --text-body: 16px;
   --text-label: 15px;
+  --text-caption: 14px;
 
   --space-page: 24px;
   --radius-control: 16px;
+  --radius-card: 24px;
   --font: 'Gothic A1', system-ui, sans-serif;
 }
 

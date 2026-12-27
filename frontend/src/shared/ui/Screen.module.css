@@ -5,21 +5,30 @@
   max-width: 640px;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: 28px var(--space-page) max(28px, env(safe-area-inset-bottom));
+  padding: 16px var(--space-page) max(28px, env(safe-area-inset-bottom));
 }
 
 .back {
-  display: inline-flex;
-  align-items: center;
-  align-self: flex-start;
-  min-height: 44px;
-  color: var(--color-primary);
-  font-weight: 700;
-  text-decoration: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 0 -10px -12px;
+  color: inherit;
 }
 
 @media (min-width: 768px) {
   .screen {
-    padding-top: 48px;
+    padding-top: 28px;
+  }
+
+  /* 운전석에서 떨어져 보는 화면이라 글자를 키운다. */
+  .wide {
+    --text-title: 44px;
+    --text-label: 18px;
+
+    max-width: 1180px;
+    font-size: 20px;
+    padding: 28px 48px 40px;
   }
 }

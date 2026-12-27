@@ -1,0 +1,82 @@
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 62px;
+  padding: 2px 0 16px 42px;
+}
+
+.timeline li:last-child {
+  min-height: 0;
+  padding-bottom: 0;
+}
+
+.mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-primary-track);
+  color: #fff;
+}
+
+.done .mark {
+  background: var(--color-primary);
+}
+
+.current .mark {
+  border: 8px solid var(--color-primary);
+  background: #fff;
+}
+
+.timeline li:not(:last-child)::after {
+  position: absolute;
+  top: 28px;
+  bottom: 0;
+  left: 13px;
+  width: 2px;
+  background: var(--color-primary-track);
+  content: '';
+}
+
+.timeline .done:not(:last-child)::after {
+  background: var(--color-primary);
+}
+
+.title {
+  font-weight: 600;
+}
+
+.current .title {
+  font-weight: 700;
+}
+
+.todo .title,
+.detail {
+  color: var(--color-muted);
+}
+
+.detail {
+  font-size: var(--text-caption);
+}
+
+/* 색으로만 알려 주는 상태를 화면을 읽어 주는 기능에도 전한다. */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

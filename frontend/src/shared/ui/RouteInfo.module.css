@@ -1,25 +1,91 @@
 .route {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 18px;
   margin: 0;
 }
 
 .route > div {
-  display: flex;
-  gap: 16px;
+  position: relative;
+  padding-left: 26px;
+}
+
+/* 출발은 고리, 도착은 네모로 표시한다. */
+.route > div::before {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 10px;
+  height: 10px;
+  background: var(--color-primary);
+  content: '';
+}
+
+.route > .pickup::before {
+  border: 3px solid var(--color-primary);
+  border-radius: 50%;
+  background: none;
+}
+
+.pickup::after {
+  position: absolute;
+  top: 22px;
+  bottom: -20px;
+  left: 4px;
+  width: 2px;
+  background: var(--color-line);
+  opacity: 0.6;
+  content: '';
 }
 
 .route dt {
-  flex: none;
   color: var(--color-muted);
-  font-size: var(--text-label);
-  line-height: 1.7;
+  font-size: var(--text-caption);
 }
 
 .route dd {
-  min-width: 0;
   margin: 0;
   font-weight: 700;
   overflow-wrap: anywhere;
+}
+
+.large {
+  padding: 22px;
+  border-radius: var(--radius-card);
+  background: var(--color-primary-soft);
+}
+
+.large dd {
+  font-size: 21px;
+}
+
+@media (min-width: 768px) {
+  .large {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    padding: 0;
+    background: none;
+  }
+
+  .large > div {
+    padding: 32px;
+    border-radius: 28px;
+    background: var(--color-primary-soft);
+  }
+
+  .large > div::before,
+  .large > div::after {
+    content: none;
+  }
+
+  .large dt {
+    font-size: 18px;
+  }
+
+  .large dd {
+    margin-top: 8px;
+    font-size: 33px;
+    line-height: 1.3;
+  }
 }

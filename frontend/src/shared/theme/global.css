@@ -21,6 +21,7 @@ p {
 }
 
 h1 {
+  white-space: pre-line;
   font-size: var(--text-title);
   line-height: 1.32;
 }
