@@ -178,7 +178,7 @@ services:
       - gd-network
 
   kafka:
-    image: wurstmeister/kafka:latest
+    image: wurstmeister/kafka:2.13-2.8.1
     container_name: GD-KAFKA
     ports:
       - '${KAFKA_PORT}:9092'
