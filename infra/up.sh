@@ -14,3 +14,8 @@ fi
 docker compose up -d --wait
 
 echo "인프라가 모두 준비되었습니다. 이제 IntelliJ에서 서비스를 실행하세요."
+
+
+# Git Bash에서 실행한다. PowerShell의 bash는 WSL을 실행해 docker를 찾지 못한다
+# Git bash에서 실행할 경우 bash infra/up.sh
+# Power Shell에서 실행할 경우 & "C:\Program Files\Git\bin\bash.exe" infra/up.sh
