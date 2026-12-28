@@ -130,6 +130,7 @@ services:
       - gd-network
 
   redis-exporter:
+    profiles: ["monitoring-tools"]
     image: oliver006/redis_exporter:latest
     container_name: GD-REDIS-EXPORTER
     ports:
@@ -147,6 +148,7 @@ services:
   # ============================
 
   zipkin:
+    profiles: ["monitoring-tools"]
     image: openzipkin/zipkin:latest
     container_name: GD-ZIPKIN
     ports:
@@ -210,6 +212,7 @@ services:
       - gd-network
 
   kafka-ui:
+    profiles: ["monitoring-tools"]
     image: provectuslabs/kafka-ui:latest
     container_name: GD-KAFKA-UI
 
@@ -293,6 +296,7 @@ services:
   # ============================
 
   prometheus:
+    profiles: ["monitoring-tools"]
     image: prom/prometheus:latest
     container_name: GD-PROMETHEUS
     ports:
@@ -308,6 +312,7 @@ services:
   # ============================
 
   grafana:
+    profiles: ["monitoring-tools"]
     image: grafana/grafana:latest
     container_name: GD-GRAFANA
     ports:
