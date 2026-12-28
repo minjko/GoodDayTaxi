@@ -290,6 +290,30 @@ services:
 #    networks:
 #      - gd-network
 
+  # ============================
+  # 외부 API 가짜 서버 (WireMock)
+  # ============================
+
+  fake-slack:
+    image: wiremock/wiremock:3.13.1
+    container_name: GD-FAKE-SLACK
+    ports:
+      - "8089:8080"
+    volumes:
+      - ../support-service/src/test/resources/mappings:/home/wiremock/mappings:ro
+    networks:
+      - gd-network
+
+  fake-toss:
+    image: wiremock/wiremock:3.13.1
+    container_name: GD-FAKE-TOSS
+    ports:
+      - "8090:8080"
+    volumes:
+      - ../payment-service/src/test/resources/mappings:/home/wiremock/mappings:ro
+    networks:
+      - gd-network
+
 
   # ============================
   # PROMETHEUS
